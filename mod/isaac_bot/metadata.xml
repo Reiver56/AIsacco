@@ -1,0 +1,7 @@
+<metadata>
+    <name>Isaac Bot</name>
+    <directory>isaac_bot</directory>
+    <description>Exports the game state to log.txt for a reinforcement learning project.</description>
+    <version>0.1</version>
+    <visibility>Private</visibility>
+</metadata>
