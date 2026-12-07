@@ -22,6 +22,7 @@ def candidate_paths() -> list[Path]:
         home / ".steam/steam" / proton / GAME_FOLDER / "log.txt",
     ]
 
+
 def find_log() -> Path:
     """Return the path of log.txt. The game must have been started once."""
     from_env = os.environ.get("ISAAC_LOG")

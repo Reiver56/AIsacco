@@ -5,22 +5,28 @@ from pathlib import Path
 
 TAG = "[BOT]"
 
+
 def parse_line(line: str) -> dict | None:
     """Return the game state in a log line, or None if it is not our line"""
     start = line.find(TAG)
-    if start == -1: return None
-    return json.loads(line[start + len(TAG):])
+    if start == -1:
+        return None
+    return json.loads(line[start + len(TAG) :])
+
 
 class LineBuffer:
     """Collect pieces of text and give back only the complete line"""
+
     def __init__(self) -> None:
         self._rest = ""
+
     def feed(self, text: str) -> list[str]:
         text = self._rest + text
         lines = text.split("\n")
         self._rest = lines.pop()
         return lines
-    
+
+
 def follow(path: Path, poll: float = 0.01) -> Iterator[str]:
     """Yield the new complete lines. Reopen the file if the game recreates it."""
     first_open = True
@@ -42,11 +48,10 @@ def follow(path: Path, poll: float = 0.01) -> Iterator[str]:
                     break  # leave the with, reopen from the start
                 time.sleep(poll)
 
+
 def read_states(path: Path) -> Iterator[dict]:
     """Yield the game states in real time."""
     for line in follow(path):
         state = parse_line(line)
         if state is not None:
             yield state
-
-

@@ -1,8 +1,10 @@
-from env.log_reader import LineBuffer, parse_line
+from env.log_reader import LineBuffer
+
 
 def test_line_buffer_returns_complete_lines():
     buf = LineBuffer()
     assert buf.feed("one\ntwo\n") == ["one", "two"]
+
 
 def test_line_buffer_waits_for_the_end_of_a_line():
     buf = LineBuffer()
