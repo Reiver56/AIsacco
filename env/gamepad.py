@@ -40,3 +40,35 @@ def action_to_stick(action: int) -> tuple[float, float]:
     # with (1, 1) the length would be 1.41, here a diagonal is (0.7071, 0.7071).
     # round() removes tiny errors like 6e-17, that should be 0.
     return (round(math.cos(angle), 4), round(math.sin(angle), 4))
+
+
+class GamepadController:
+    """Send actions to the game with a virtual Xbox 360 pad."""
+
+    def __init__(self, pad=None) -> None:
+        if pad is None:
+            # vgamepad works only on Windows, so we import it here and not at the top.
+            # The tests can pass a fake pad and never import it.
+            import vgamepad
+
+            pad = vgamepad.VX360Gamepad()
+        self._pad = pad
+
+    def act(self, move: int, shoot: int) -> None:
+        """Set both sticks: left to move, right to shoot."""
+        move_x, move_y = action_to_stick(move)
+        shoot_x, shoot_y = action_to_stick(shoot)
+        self._pad.left_joystick_float(x_value_float=move_x, y_value_float=move_y)
+        self._pad.right_joystick_float(x_value_float=shoot_x, y_value_float=shoot_y)
+        self._pad.update()  # nothing is sent to the game until we call update
+
+    def release(self) -> None:
+        """Put all sticks and buttons back to the middle."""
+        self._pad.reset()
+        self._pad.update()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args) -> None:
+        self.release()  # runs at the end of the with block, also after an error

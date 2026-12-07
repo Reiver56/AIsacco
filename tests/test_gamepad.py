@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from env.gamepad import N_ACTIONS, action_to_stick
+from env.gamepad import N_ACTIONS, GamepadController, action_to_stick
 
 
 def test_idle_is_the_middle_of_the_stick():
@@ -25,3 +25,42 @@ def test_every_direction_has_length_one():
 def test_a_wrong_action_is_refused():
     with pytest.raises(ValueError):
         action_to_stick(9)
+
+
+class FakePad:
+    """A pad that only remembers what we asked, so tests do not need the game."""
+
+    def __init__(self):
+        self.calls = []
+
+    def left_joystick_float(self, x_value_float, y_value_float):
+        self.calls.append(("left", x_value_float, y_value_float))
+
+    def right_joystick_float(self, x_value_float, y_value_float):
+        self.calls.append(("right", x_value_float, y_value_float))
+
+    def update(self):
+        self.calls.append(("update",))
+
+    def reset(self):
+        self.calls.append(("reset",))
+
+
+def test_act_sets_both_sticks_and_updates():
+    pad = FakePad()
+    GamepadController(pad).act(move=1, shoot=3)
+    assert pad.calls == [("left", 0.0, 1.0), ("right", 1.0, 0.0), ("update",)]
+
+
+def test_release_resets_the_pad():
+    pad = FakePad()
+    GamepadController(pad).release()
+    assert pad.calls == [("reset",), ("update",)]
+
+
+def test_with_block_releases_the_pad_after_an_error():
+    pad = FakePad()
+    with pytest.raises(RuntimeError):
+        with GamepadController(pad):
+            raise RuntimeError("crash")
+    assert ("reset",) in pad.calls
