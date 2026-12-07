@@ -93,7 +93,7 @@ end
 -- write one line every 4 frames, not every frame
 -- the log is smaller and the agent decides 15 times in one second
 
-local WRITE_EVERY = 1
+local WRITE_EVERY = 4
 
 local function on_update()
     if Game():GetFrameCount() % WRITE_EVERY ~= 0 then

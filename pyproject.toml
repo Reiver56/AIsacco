@@ -6,6 +6,7 @@ target-version = "py310"
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 markers = [
     "game: needs Isaac running with the mod (skipped in CI)",
