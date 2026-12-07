@@ -4,3 +4,12 @@
 Reinforcement and imitation learning agent that plays The Binding of Isaac: Repentance autonomously, via a Lua mod state bridge and a Gymnasium environment.
 
 Project for the Deep Learning and Applied AI (DLAI) course, a.y. 2025/2026, Sapienza University of Rome
+
+## Architecture
+
+**Progress:** `███░░░░░░░` Step 3 of 10 (in progress)
+
+![Architecture](docs/architecture.png)
+
+Green = done, yellow = in progress, dashed grey = still to do.
+The editable source is [`docs/architecture.drawio`](docs/architecture.drawio).
