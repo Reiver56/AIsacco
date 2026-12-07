@@ -32,3 +32,12 @@ If nothing happens, see the troubleshooting notes below (to be completed while t
 
 - `vgamepad` import error: ViGEmBus is not installed or needs a reboot.
 - The game ignores the pad: check the controller in Isaac's options menu, and try unplugging other pads.
+
+## Where is log.txt?
+
+The code looks for `log.txt` in the usual folder of your system.
+If your game is installed somewhere else, set the `ISAAC_LOG` variable:
+
+```powershell
+$env:ISAAC_LOG = "D:\Games\Isaac\log.txt"
+```
