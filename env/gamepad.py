@@ -1,6 +1,6 @@
 import math
 
-N_ACTIONS = 9 # 0 = idle state 1...8 = eight directions
+N_ACTIONS = 9  # 0 = idle state 1...8 = eight directions
 
 # Mapping: action number -> direction
 #
@@ -11,12 +11,13 @@ N_ACTIONS = 9 # 0 = idle state 1...8 = eight directions
 # 0 is the middle of the stick, so nothing happens.
 # 1 is up, then the numbers go clockwise.
 
+
 def action_to_stick(action: int) -> tuple[float, float]:
     """Turn an action number in tuple of float, that is the position (x,y) each from -1 to 1"""
     if not 0 <= action < N_ACTIONS:
         raise ValueError(f"action must be from 0 to {N_ACTIONS - 1}, got {action}")
-    if action == 0: 
-        return (0.0, 0.0) # do nothing
+    if action == 0:
+        return (0.0, 0.0)  # do nothing
 
     # We find the direction with an angle.
     # Imagine a circle with radius 1 around the middle of the stick.
@@ -33,7 +34,7 @@ def action_to_stick(action: int) -> tuple[float, float]:
     # Then we subtract 45 degrees for each next action: this turns clockwise.
     #   action 1 -> 90 (up), 2 -> 45 (up-right), 3 -> 0 (right), 4 -> -45 ...
     angle = math.pi / 2 - (action - 1) * math.pi / 4
-     
+
     # The point is always on the border of the circle, so its length is 1.
     # This way a diagonal is not faster than a straight line:
     # with (1, 1) the length would be 1.41, here a diagonal is (0.7071, 0.7071).
