@@ -39,6 +39,20 @@ The order of the keys is not fixed.
 - Enemies that cannot take damage, and enemies still in the spawn animation
   (use `room.clear` as the truth for "the room is clear")
 
+## Events
+
+Not every `[BOT]` line is a state. Lines with an `event` key mark something that happened:
+
+```json
+{"event": "game_started", "continued": false, "seed": "ABCD EFGH"}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `event` | Name of the event. For now only `game_started` |
+| `continued` | `true` if the run was loaded from a save, `false` if it is new |
+| `seed` | Seed of the run, as the game writes it |
+
 ## Install the mod
 
 Copy the folder `mod/isaac_bot` in the `mods` folder of the game, for example
