@@ -1,14 +1,9 @@
-from pathlib import Path
-
 from env.log_reader import read_states
+from env.paths import find_log
 
-LOG = (
-    Path.home()
-    / "Documents"
-    / "My Games"
-    / "Binding of Isaac Repentance"
-    / "log.txt"
-)
+def main() -> None:
+    for state in read_states(find_log()):
+        print(state["frame"], state["player"]["x"], state["player"]["y"])
 
-for state in read_states(LOG):
-    print(state["frame"], state["player"]["x"], state["player"]["y"])
+if __name__ == "__main__":
+    main()
