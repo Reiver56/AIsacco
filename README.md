@@ -7,7 +7,7 @@ Project for the Deep Learning and Applied AI (DLAI) course, a.y. 2025/2026, Sapi
 
 ## Architecture
 
-**Progress:** `████░░░░░░░░░` 4 of 13 steps done, Step 4 (virtual gamepad) in progress
+**Progress:** `█████░░░░░░░░` 5 of 13 steps done, Step 4 (virtual gamepad) done
 
 ![Architecture](docs/architecture.png)
 
