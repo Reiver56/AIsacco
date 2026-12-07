@@ -22,16 +22,25 @@ class LineBuffer:
         return lines
     
 def follow(path: Path, poll: float = 0.01) -> Iterator[str]:
-    """Yield the new lines that the game writes at the end of the file"""
-    buffer = LineBuffer()
-    with open(path, encoding="utf-8", errors="replace") as f:
-        f.seek(0,2) # go to the end, because we don't need the old lines
-        while True:
-            chunk = f.read()
-            if not chunk: 
+    """Yield the new complete lines. Reopen the file if the game recreates it."""
+    first_open = True
+    while True:
+        if not path.exists():  # the game is not started yet
+            time.sleep(poll)
+            continue
+        buffer = LineBuffer()
+        with open(path, encoding="utf-8", errors="replace") as f:
+            if first_open:
+                f.seek(0, 2)  # skip the old lines, only the first time
+                first_open = False
+            while True:
+                chunk = f.read()
+                if chunk:
+                    yield from buffer.feed(chunk)
+                    continue
+                if path.stat().st_size < f.tell():  # the file is shorter: it was recreated
+                    break  # leave the with, reopen from the start
                 time.sleep(poll)
-                continue
-            yield from buffer.feed(chunk)
 
 def read_states(path: Path) -> Iterator[dict]:
     """Yield the game states in real time."""
