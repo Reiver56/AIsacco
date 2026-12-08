@@ -41,3 +41,34 @@ If your game is installed somewhere else, set the `ISAAC_LOG` variable:
 ```powershell
 $env:ISAAC_LOG = "D:\Games\Isaac\log.txt"
 ```
+
+## Start Isaac with the virtual gamepad
+
+Isaac gives the player to the device that starts the run. If we start it with the
+keyboard, the player stays on the keyboard and ignores the virtual pad (we saw
+`player uses 0` in the log). So we must use the pad in the menus. The order matters:
+
+1. Close Isaac.
+2. Create the pad first, in a Python session (keep it open):
+
+   ```python
+   import time
+   import vgamepad as vg
+   from env.gamepad import GamepadController
+   pad = GamepadController()
+   A = vg.XUSB_BUTTON.XUSB_GAMEPAD_A
+   ```
+
+3. Start Isaac. Do not touch the keyboard in the game.
+4. Move in the menus with the pad. The game ignores input when its window is not in
+   front, so we wait a few seconds and click on the Isaac window in the meantime:
+
+   ```python
+   time.sleep(4); pad.tap(A)
+   ```
+
+   Repeat for every menu (`DPAD_UP` and `DPAD_DOWN` to move, `A` to confirm) until a run starts.
+5. After this, `pad.reset_run()` and the automatic restarts keep the pad.
+
+If the pad does not move the player, check the log: the debug line must say
+`player uses 1`. If it says `0`, the run was started with the keyboard.
