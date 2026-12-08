@@ -76,6 +76,7 @@ def test_reset_run_presses_and_releases_the_button():
     GamepadController(pad, reset_button="R3").reset_run(hold=0)
     assert pad.calls == [("press", "R3"), ("update",), ("release", "R3"), ("update",)]
 
+
 def test_tap_presses_and_releases_the_button():
     pad = FakePad()
     GamepadController(pad).tap("A", hold=0)

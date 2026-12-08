@@ -57,14 +57,6 @@ class GamepadController:
         self._pad = pad
         self._reset_button = reset_button
 
-    def reset_run(self, hold: float = 0.1) -> None:
-        """Press R3 for a short time, then release it"""
-        self._pad.press_button(button=self._reset_button)
-        self._pad.update()
-        time.sleep(hold)
-        self._pad.release_button(button=self._reset_button)
-        self._pad.update()
-
     def act(self, move: int, shoot: int) -> None:
         """Set both sticks: left to move, right to shoot."""
         move_x, move_y = action_to_stick(move)
@@ -72,7 +64,7 @@ class GamepadController:
         self._pad.left_joystick_float(x_value_float=move_x, y_value_float=move_y)
         self._pad.right_joystick_float(x_value_float=shoot_x, y_value_float=shoot_y)
         self._pad.update()  # nothing is sent to the game until we call update
-        
+
     def tap(self, button, hold: float = 0.2) -> None:
         """Press a button for a short time, then release it. We use it in the menus."""
         self._pad.press_button(button=button)
@@ -82,7 +74,7 @@ class GamepadController:
         self._pad.update()
 
     def reset_run(self, hold: float = 0.1) -> None:
-        """Ask the mod for a new run: tap R3. The mod sees the button only for one frame."""
+        """Ask the mod for a new run: tap R3 (the mod restarts with a fixed seed)."""
         self.tap(self._reset_button, hold)
 
     def release(self) -> None:

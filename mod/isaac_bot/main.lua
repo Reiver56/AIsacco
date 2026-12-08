@@ -90,30 +90,24 @@ end
 -- The agent never uses this button, so it cannot reset by mistake.
 -- 13 is the right stick click (R3).
 local RESET_BUTTON = 13
-local RESET_COMMAND = "restart"
+
+-- Every new run starts from the same seed, so all episodes begin in the same map.
+-- The seed must be a valid one: we took it from a game_started event.
+local RESET_SEED = "NLPW KLHX"
+local RESET_COMMAND = "seed " .. RESET_SEED
+
+-- IsButtonTriggered is true only for one frame, and our update can miss it.
+-- So we read IsButtonPressed (true while the button is down)
+-- and find the moment it goes down ourselves.
+local reset_was_down = false
 
 local function reset_requested()
-    -- we do not know which controller number the virtual pad gets, so we check them all
-    for controller = 0, 3 do
-        if Input.IsButtonTriggered(RESET_BUTTON, controller) then
-            return true
-        end
-    end
-    return false
-end
-
--- TEMPORARY: show what the game receives from each controller.
--- Remove it when the pad problem is solved.
-local function debug_input()
-    local player = Isaac.GetPlayer(0)
-    for controller = 0, 3 do
-        local move = Input.GetActionValue(ButtonAction.ACTION_RIGHT, controller)
-        local shoot = Input.GetActionValue(ButtonAction.ACTION_SHOOTRIGHT, controller)
-        if move > 0 or shoot > 0 then
-            Isaac.DebugString("[DEBUG] controller " .. controller .. " right=" .. move
-                .. " shoot_right=" .. shoot .. " | player uses " .. player.ControllerIndex)
-        end
-    end
+    -- read the button only from the controller that moves the player
+    local controller = Isaac.GetPlayer(0).ControllerIndex
+    local down = Input.IsButtonPressed(RESET_BUTTON, controller)
+    local requested = down and not reset_was_down
+    reset_was_down = down
+    return requested
 end
 
 -- write one line every 4 updates, not every update
@@ -122,10 +116,9 @@ end
 local WRITE_EVERY = 4
 
 local function on_update()
-    debug_input()
     if reset_requested() then
         Isaac.ExecuteCommand(RESET_COMMAND)
-        return
+        return -- the run is restarting: no state to write now
     end
     if Game():GetFrameCount() % WRITE_EVERY ~= 0 then
         return -- not a frame we need: do nothing
