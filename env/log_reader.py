@@ -49,9 +49,21 @@ def follow(path: Path, poll: float = 0.01) -> Iterator[str]:
                 time.sleep(poll)
 
 
+def is_event(message: dict) -> bool:
+    """Events have an "event" key, states do not."""
+    return "event" in message
+
+
+def read_messages(path: Path) -> Iterator[dict]:
+    """Yield every [BOT] message, states and events, in the order they arrive."""
+    for line in follow(path):
+        message = parse_line(line)
+        if message is not None:
+            yield message
+
+
 def read_states(path: Path) -> Iterator[dict]:
     """Yield the game states in real time."""
-    for line in follow(path):
-        state = parse_line(line)
-        if state is not None:
-            yield state
+    for message in read_messages(path):
+        if not is_event(message):
+            yield message

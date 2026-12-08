@@ -1,7 +1,4 @@
--- isaac_bot: exports the game state to log.txt, one JSON line per frame.
--- Step 2a: only frame number, player position and player hearts.
-
--- luacheck: globals RegisterMod Isaac EntityType Game ModCallbacks
+-- isaac_bot: exports the game state to log.txt, one JSON line every few frames.
 
 local mod = RegisterMod("IsaacBot", 1)
 local json = require("json")
@@ -40,7 +37,7 @@ end
 
 local function build_projectiles()
     local projectiles = {}
-    for _,entity in ipairs(Isaac.GetRoomEntities()) do
+    for _, entity in ipairs(Isaac.GetRoomEntities()) do
         -- only bullets from enemies (our own tears are in this group)
         if entity.Type == EntityType.ENTITY_PROJECTILE then
             table.insert(projectiles, {
@@ -73,7 +70,7 @@ local function build_state()
     local player = Isaac.GetPlayer(0)
 
     return {
-        frame = game:GetFrameCount(), -- it starts from 1 in every new run
+        frame = game:GetFrameCount(), -- starts from 1 in a new run (not when we continue a saved run)
         player = {
             x = round(player.Position.X),
             y = round(player.Position.Y),
@@ -82,7 +79,6 @@ local function build_state()
             vy = round1(player.Velocity.Y),
             hearts = player:GetHearts(), -- half hearts: 2 = one full red heart
             max_hearts = player:GetMaxHearts(),
-
         },
         enemies = build_enemies(),
         projectiles = build_projectiles(),
@@ -90,17 +86,54 @@ local function build_state()
     }
 end
 
--- write one line every 4 frames, not every frame
--- the log is smaller and the agent decides 15 times in one second
+-- Python presses the right stick click (R3) on the virtual pad to ask for a new run.
+-- The agent never uses this button, so it cannot reset by mistake.
+-- 13 is the right stick click (R3).
+local RESET_BUTTON = 13
 
+-- Every new run starts from the same seed, so all episodes begin in the same map.
+-- The seed must be a valid one: we took it from a game_started event.
+local RESET_SEED = "NLPW KLHX"
+local RESET_COMMAND = "seed " .. RESET_SEED
+
+-- IsButtonTriggered is true only for one frame, and our update can miss it.
+-- So we read IsButtonPressed (true while the button is down)
+-- and find the moment it goes down ourselves.
+local reset_was_down = false
+
+local function reset_requested()
+    -- read the button only from the controller that moves the player
+    local controller = Isaac.GetPlayer(0).ControllerIndex
+    local down = Input.IsButtonPressed(RESET_BUTTON, controller)
+    local requested = down and not reset_was_down
+    reset_was_down = down
+    return requested
+end
+
+-- write one line every 4 updates, not every update
+-- the game runs 30 updates per second, so we write about 7.5 lines per second
+-- the log is smaller. We will choose the final value in the env step.
 local WRITE_EVERY = 4
 
 local function on_update()
+    if reset_requested() then
+        Isaac.ExecuteCommand(RESET_COMMAND)
+        return -- the run is restarting: no state to write now
+    end
     if Game():GetFrameCount() % WRITE_EVERY ~= 0 then
         return -- not a frame we need: do nothing
     end
     Isaac.DebugString(LOG_PREFIX .. json.encode(build_state()))
 end
 
--- MC_POST_UPDATE runs once per game update (60 times per second).
+-- Called when a run starts or when a saved run is continued.
+-- We write a line with "event", so Python knows that a new episode begins.
+local function on_game_started(_, is_continued)
+    local seed = Game():GetSeeds():GetStartSeedString()
+    local event = { event = "game_started", continued = is_continued, seed = seed }
+    Isaac.DebugString(LOG_PREFIX .. json.encode(event))
+end
+
+-- MC_POST_UPDATE runs once per game update (30 times per second).
 mod:AddCallback(ModCallbacks.MC_POST_UPDATE, on_update)
+mod:AddCallback(ModCallbacks.MC_POST_GAME_STARTED, on_game_started)

@@ -41,3 +41,72 @@ If your game is installed somewhere else, set the `ISAAC_LOG` variable:
 ```powershell
 $env:ISAAC_LOG = "D:\Games\Isaac\log.txt"
 ```
+
+## Start Isaac with the virtual gamepad
+
+Isaac gives the player to the device that starts the run. If we start it with the
+keyboard, the player stays on the keyboard and ignores the virtual pad. So we must
+use the pad in the menus. The order matters:
+
+1. Close Isaac.
+2. Create the pad first, in a Python session, and keep the session open.
+   Only one pad per session: a pad created while Isaac is open is not seen by the game.
+
+   ```python
+   import time
+
+   import vgamepad as vg
+
+   from env import window
+   from env.gamepad import GamepadController
+
+   pad = GamepadController()
+   A = vg.XUSB_BUTTON.XUSB_GAMEPAD_A
+   DOWN = vg.XUSB_BUTTON.XUSB_GAMEPAD_DPAD_DOWN
+
+
+   def press(button):
+       window.focus_game()  # the game reads the pad only when its window is in front
+       time.sleep(0.3)
+       pad.tap(button)
+   ```
+
+3. Start Isaac. Do not touch the keyboard in the game.
+4. Move in the menus with `press(A)`, `press(DOWN)` and so on, until a run starts.
+5. After this, `pad.reset_run()` and the automatic restarts keep the pad.
+
+The scripts in `scripts/` have a `run(pad)` function: call it from this session, so
+they use the pad that the game already knows.
+
+## Isaac must be in front
+
+The game ignores the virtual pad when its window is not in front. It does not pause,
+so the log keeps going and it looks like the input is lost. The scripts bring the
+window to the front by themselves with `env/window.py`. Do not click on other windows
+while a script is running.
+
+## After a change to the Lua mod
+
+The game loads the mod from its own `mods` folder, not from the repo. Copy the file
+and reload the mod in the game console (key `~`):
+
+```powershell
+$mod = "C:\Program Files (x86)\Steam\steamapps\common\The Binding of Isaac Rebirth\mods\isaac_bot\main.lua"
+Copy-Item mod\isaac_bot\main.lua $mod
+```
+
+```
+luamod isaac_bot
+```
+
+## Reset check
+
+With a run in progress, in the same Python session:
+
+```python
+from scripts import test_resets
+
+test_resets.run(pad)
+```
+
+Expected: 20 lines like `reset 1: seed NLPW KLHX, 1.2 s, 1 try`.
