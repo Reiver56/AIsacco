@@ -88,7 +88,7 @@ end
 
 -- Python presses the right stick click (R3) on the virtual pad to ask for a new run.
 -- The agent never uses this button, so it cannot reset by mistake.
--- 13 should be R3. We check the number in the log with debug_buttons below.
+-- 13 is the right stick click (R3).
 local RESET_BUTTON = 13
 local RESET_COMMAND = "restart"
 
@@ -108,7 +108,7 @@ end
 local WRITE_EVERY = 4
 
 local function on_update()
-    debug_buttons()
+    -- debug_buttons()
     if reset_requested() then
         Isaac.ExecuteCommand(RESET_COMMAND)
         return
