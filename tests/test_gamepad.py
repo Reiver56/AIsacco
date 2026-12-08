@@ -45,6 +45,12 @@ class FakePad:
     def reset(self):
         self.calls.append(("reset",))
 
+    def press_button(self, button):
+        self.calls.append(("press", button))
+
+    def release_button(self, button):
+        self.calls.append(("release", button))
+
 
 def test_act_sets_both_sticks_and_updates():
     pad = FakePad()
@@ -60,7 +66,17 @@ def test_release_resets_the_pad():
 
 def test_with_block_releases_the_pad_after_an_error():
     pad = FakePad()
-    with pytest.raises(RuntimeError):
-        with GamepadController(pad):
-            raise RuntimeError("crash")
+    with pytest.raises(RuntimeError), GamepadController(pad):
+        raise RuntimeError("crash")
     assert ("reset",) in pad.calls
+
+
+def test_reset_run_presses_and_releases_the_button():
+    pad = FakePad()
+    GamepadController(pad, reset_button="R3").reset_run(hold=0)
+    assert pad.calls == [("press", "R3"), ("update",), ("release", "R3"), ("update",)]
+
+def test_tap_presses_and_releases_the_button():
+    pad = FakePad()
+    GamepadController(pad).tap("A", hold=0)
+    assert pad.calls == [("press", "A"), ("update",), ("release", "A"), ("update",)]

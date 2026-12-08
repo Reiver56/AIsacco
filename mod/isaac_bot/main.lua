@@ -102,13 +102,27 @@ local function reset_requested()
     return false
 end
 
+-- TEMPORARY: show what the game receives from each controller.
+-- Remove it when the pad problem is solved.
+local function debug_input()
+    local player = Isaac.GetPlayer(0)
+    for controller = 0, 3 do
+        local move = Input.GetActionValue(ButtonAction.ACTION_RIGHT, controller)
+        local shoot = Input.GetActionValue(ButtonAction.ACTION_SHOOTRIGHT, controller)
+        if move > 0 or shoot > 0 then
+            Isaac.DebugString("[DEBUG] controller " .. controller .. " right=" .. move
+                .. " shoot_right=" .. shoot .. " | player uses " .. player.ControllerIndex)
+        end
+    end
+end
+
 -- write one line every 4 updates, not every update
 -- the game runs 30 updates per second, so we write about 7.5 lines per second
 -- the log is smaller. We will choose the final value in the env step.
 local WRITE_EVERY = 4
 
 local function on_update()
-    -- debug_buttons()
+    debug_input()
     if reset_requested() then
         Isaac.ExecuteCommand(RESET_COMMAND)
         return
