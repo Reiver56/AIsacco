@@ -32,7 +32,10 @@ to get data out of the game. This is why we read it like a tail.
 | `GamepadController` | `env/gamepad.py` | 4 | Sends the actions to the game with a virtual Xbox pad. It releases the pad when it ends, also after a crash |
 | `tap()`, `reset_run()` | `env/gamepad.py` | 5 | Press a button for a short time. `reset_run()` taps R3 to ask for a new run |
 | `focus_game()` | `env/window.py` | 5 | Brings the Isaac window to the front: the game ignores the pad without focus |
-| `IsaacEnv` | `env/` | 6 | Gymnasium environment: `reset`, `step`, observation, reward |
+| `state_to_obs()` | `env/observation.py` | 6 | Turns a state into a vector of 94 numbers: player, nearest enemies and bullets |
+| `compute_reward()` | `env/reward.py` | 6 | Reward from two states in a row: damage, hearts lost, room clear, death |
+| `IsaacEnv` | `env/isaac_env.py` | 6 | Gymnasium environment: `reset()` restarts the run, `step()` sends an action and returns the next state |
+| Random agent | `scripts/random_agent.py` | 6 | Random actions for 10 minutes, prints speed, lag and episodes |
 | Agent | `agents/` | 8-9 | Behaviour cloning first, then PPO |
 
 ## Data format
@@ -69,3 +72,49 @@ The mod does not use `Input.IsButtonTriggered`: it is true only for one frame, a
 our update (30 times per second) can miss it. It reads `Input.IsButtonPressed`
 (true while the button is down) and finds the moment the button goes down by itself.
 It reads only the controller that moves the player.
+
+## Environment
+
+`IsaacEnv` is a normal Gymnasium environment, so the agents (behaviour cloning,
+PPO) only call `reset()` and `step()` and know nothing about the log or the pad.
+
+**Actions.** `MultiDiscrete([9, 9])`: move and shoot, each from 0 to 8 (see Actions).
+
+**Observation.** A vector of 94 numbers (`env/observation.py`):
+
+| Part | Size | Numbers |
+|------|------|---------|
+| Player | 6 | x and y inside the room (0 to 1), vx, vy, hearts / max hearts, room clear |
+| Enemies | 8 x 6 | present, dx, dy, vx, vy, hp |
+| Bullets | 8 x 5 | present, dx, dy, vx, vy |
+
+We keep only the 8 nearest enemies and bullets. Their position is relative to the
+player (dx, dy) and divided by the size of the room. Empty slots are zeros, and the
+`present` flag says if a slot is real or empty.
+
+**Reward.** From two states in a row (`env/reward.py`):
+
+| Event | Reward |
+|-------|--------|
+| Damage to enemies | +0.1 for each point of life |
+| Half heart lost | -1 |
+| Room becomes clear | +5 |
+| Death | -10 |
+| Every step | -0.01 |
+
+Known limit: going from a room with enemies to an empty room looks like damage.
+We will fix it when the mod exports the room index.
+
+**End of an episode.**
+
+- `terminated`: the player dies (`hearts == 0`). The future is worth 0.
+- `truncated`: the time limit (`max_steps`, 2000) or the game is stuck (no state for
+  5 seconds, `info["stuck"]`). We cut the episode, it did not really end.
+
+**Reader thread.** A thread reads the log and puts the messages in a queue. The env
+takes them with a timeout, so it never waits forever if the game stops writing.
+`info["lag"]` is the number of states still in the queue: if it grows, Python is
+slower than the game.
+
+**Speed.** One step is one state of the mod: with `WRITE_EVERY = 4` this is about
+7.5 steps per second (one state every 133 ms).
