@@ -110,3 +110,16 @@ test_resets.run(pad)
 ```
 
 Expected: 20 lines like `reset 1: seed NLPW KLHX, 1.2 s, 1 try`.
+
+## Random agent check
+
+With a run in progress, in the same Python session:
+
+```python
+from scripts import random_agent
+
+random_agent.run(pad, duration=60)  # 1 minute first, then random_agent.run(pad) for 10 minutes
+```
+
+Our result (Step 6): 4428 steps in 600 s (7.4 per second), mean step 134 ms,
+max lag 0, episodes `{'death': 2, 'time': 1, 'stuck': 0}`.
