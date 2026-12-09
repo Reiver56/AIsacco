@@ -12,6 +12,7 @@ OBS_SIZE = PLAYER_SIZE + MAX_ENEMIES * ENEMY_SIZE + MAX_PROJECTILES * PROJECTILE
 SPEED_SCALE = 10.0  # speeds are small (about -10 to 10), this brings them near -1 to 1
 HP_SCALE = 20.0  # enemy life in the first floor is usually under 20
 
+
 def _player_features(state: dict) -> list[float]:
     """Six numbers about the player. x and y go from 0 to 1 inside the room."""
     player = state["player"]
@@ -26,6 +27,7 @@ def _player_features(state: dict) -> list[float]:
         player["hearts"] / max(player["max_hearts"], 1),  # max(..., 1) avoids a division by 0
         1.0 if room["clear"] else 0.0,
     ]
+
 
 def _nearest(entities: list[dict], state: dict, limit: int) -> list[dict]:
     """Return at most `limit` entities, the nearest to the player first."""
@@ -49,6 +51,7 @@ def _relative(entity: dict, state: dict) -> list[float]:
         entity["vx"] / SPEED_SCALE,
         entity["vy"] / SPEED_SCALE,
     ]
+
 
 def state_to_obs(state: dict) -> np.ndarray:
     """Turn a game state into a vector of OBS_SIZE numbers for the network."""

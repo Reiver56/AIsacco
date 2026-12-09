@@ -61,7 +61,7 @@ class IsaacEnv(gym.Env):
             if message is not None and not is_event(message):
                 return message
         return None
-        
+
     def _wait_for_start(self, timeout: float) -> bool:
         """Skip messages until a game_started event. False if it does not arrive."""
         deadline = time.perf_counter() + timeout
@@ -87,7 +87,7 @@ class IsaacEnv(gym.Env):
         if self._state is None:
             raise RuntimeError("no state after the restart")
         self._steps = 0
-        return state_to_obs(self._state), {}    
+        return state_to_obs(self._state), {}
 
     def step(self, action):
         move, shoot = int(action[0]), int(action[1])

@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 
 from env.isaac_env import IsaacEnv
 from env.observation import OBS_SIZE
@@ -27,7 +26,9 @@ def state(frame, hearts=6, enemy_hp=()):
         "frame": frame,
         "player": {"x": 320, "y": 280, "vx": 0.0, "vy": 0.0, "hearts": hearts, "max_hearts": 6},
         "room": {"x1": 60, "y1": 140, "x2": 580, "y2": 420, "clear": False},
-        "enemies": [{"type": 10, "x": 400, "y": 280, "vx": 0, "vy": 0, "hp": hp} for hp in enemy_hp],
+        "enemies": [
+            {"type": 10, "x": 400, "y": 280, "vx": 0, "vy": 0, "hp": hp} for hp in enemy_hp
+        ],
         "projectiles": [],
     }
 
@@ -38,6 +39,7 @@ START = {"event": "game_started", "continued": False, "seed": "NLPW KLHX"}
 def make_env(messages, **kwargs):
     kwargs.setdefault("state_timeout", 0.2)  # short, so a stuck test does not wait 5 seconds
     return IsaacEnv(FakePad(), iter(messages), **kwargs)
+
 
 def test_spaces_have_the_right_shape():
     env = make_env([])

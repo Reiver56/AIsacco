@@ -8,6 +8,7 @@ from env.paths import find_log
 
 DURATION = 10 * 60  # seconds: the spike exit test is 10 minutes
 
+
 def run(pad, duration: float = DURATION) -> None:
     """Play random actions for `duration` seconds and print the metrics."""
     env = IsaacEnv(pad, read_messages(find_log()), focus=window.focus_game)
@@ -34,11 +35,16 @@ def run(pad, duration: float = DURATION) -> None:
 
     env.close()
     seconds = time.perf_counter() - start
-    print(f"steps: {len(step_times)} in {seconds:.0f} s, {len(step_times) / seconds:.1f} per second")
-    print(f"step time: mean {1000 * sum(step_times) / len(step_times):.0f} ms, "
-          f"max {1000 * max(step_times):.0f} ms")
+    print(
+        f"steps: {len(step_times)} in {seconds:.0f} s, {len(step_times) / seconds:.1f} per second"
+    )
+    print(
+        f"step time: mean {1000 * sum(step_times) / len(step_times):.0f} ms, "
+        f"max {1000 * max(step_times):.0f} ms"
+    )
     print(f"max lag: {max_lag} states")
     print(f"episodes: {episodes}")
+
 
 def main() -> None:
     """Create a new pad. It works only if Isaac starts after this script (see docs/setup.md)."""

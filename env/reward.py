@@ -9,6 +9,7 @@ def _enemy_life(state: dict) -> float:
     """Total life of all enemies in the room."""
     return sum(enemy["hp"] for enemy in state["enemies"])
 
+
 def compute_reward(prev: dict, curr: dict) -> float:
     """Reward for going from the state prev to the state curr."""
     reward = -STEP_PENALTY
