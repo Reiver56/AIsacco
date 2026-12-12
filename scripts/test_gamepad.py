@@ -7,6 +7,7 @@ Run with:  python scripts/test_gamepad.py
 import time
 
 import vgamepad as vg
+from env.gamepad import stick_to_action, action_to_stick, N_ACTIONS
 
 
 def set_move(pad: vg.VX360Gamepad, x: float, y: float) -> None:
@@ -25,6 +26,17 @@ def release(pad: vg.VX360Gamepad) -> None:
     """Put both sticks back to the center."""
     pad.reset()
     pad.update()
+
+def test_stick_to_action_goes_back_to_the_same_action():
+    for action in range(N_ACTIONS):
+        assert stick_to_action(*action_to_stick(action)) == action
+
+def test_small_stick_is_idle():
+    assert stick_to_action(0.1, -0.2) == 0
+
+def test_stick_snaps_to_the_nearest_direction():
+    assert stick_to_action(1.0, 0.2) == 3  # almost right -> right
+    assert stick_to_action(-0.9, -0.8) == 6  # down-left
 
 
 def main() -> None:

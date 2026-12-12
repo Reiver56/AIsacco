@@ -42,6 +42,38 @@ def action_to_stick(action: int) -> tuple[float, float]:
     # round() removes tiny errors like 6e-17, that should be 0.
     return (round(math.cos(angle), 4), round(math.sin(angle), 4))
 
+# DA CAMBIARE
+# stick_to_action fa il contrario di action_to_stick:
+# riceve la posizione di uno stick (x, y), ognuna da -1 a 1,
+# e restituisce il numero dell'azione più vicina (da 0 a 8).
+#
+# 1. Deadzone: uno stick vero non torna mai esattamente in (0, 0).
+#    Se la distanza dal centro (hypot) è sotto la soglia, lo consideriamo fermo: azione 0.
+#
+# 2. Angolo: atan2(y, x) dà l'angolo dello stick in radianti, da -pi a pi.
+#    0 = destra, pi/2 = su, pi o -pi = sinistra, -pi/2 = giù (cresce in senso antiorario).
+#
+# 3. Dall'angolo all'azione: action_to_stick usa
+#        angolo = pi/2 - (azione - 1) * pi/4
+#    quindi giriamo la formula:
+#        azione - 1 = (pi/2 - angolo) / (pi/4)
+#    e arrotondiamo, così ogni direzione copre uno spicchio di 45 gradi
+#    (22,5 gradi per lato attorno al suo angolo).
+#
+# 4. % 8: la sinistra può arrivare come pi o come -pi.
+#    Con pi esce -2, con -pi esce 6: -2 % 8 = 6, quindi in tutti e due i casi
+#    si ottiene 6 + 1 = 7 (sinistra).
+#
+# Esempio: stick in alto a destra (0.7, 0.7) -> angolo pi/4 -> (pi/2 - pi/4) / (pi/4) = 1
+#          -> 1 % 8 + 1 = 2 (su-destra).
+
+def stick_to_action(x: float, y: float, deadzone: float = 0.3) -> int:
+    """Turn a stick position into the nearest action number (the opposite of action_to_stick)."""
+    if math.hypot(x, y) < deadzone:  
+        return 0
+    angle = math.atan2(y, x) 
+    steps = round((math.pi / 2 - angle) / (math.pi / 4))
+    return steps % 8 + 1 
 
 class GamepadController:
     """Send actions to the game with a virtual Xbox 360 pad."""
