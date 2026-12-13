@@ -20,10 +20,21 @@ pip install -r requirements-windows.txt
 - Close Isaac before editing `options.ini`, otherwise the game overwrites your change.
 - Use a dedicated save slot so the agent does not touch your real progress.
 
+## How to run the scripts
+
+Always from the root of the project, as a module:
+
+```powershell
+python -m scripts.print_states
+```
+
+With `python scripts/print_states.py` Python looks for the modules in `scripts/`,
+not in the root, and it does not find `env`.
+
 ## 4. Gamepad test
 
 1. Start Isaac and enter a run.
-2. Run `python scripts/test_gamepad.py` and click on the game window within 5 seconds.
+2. Run `python -m scripts.test_gamepad` and click on the game window within 5 seconds.
 3. Expected: the character moves right, then left, then shoots upward.
 
 If nothing happens, see the troubleshooting notes below (to be completed while testing).
@@ -123,3 +134,20 @@ random_agent.run(pad, duration=60)  # 1 minute first, then random_agent.run(pad)
 
 Our result (Step 6): 4428 steps in 600 s (7.4 per second), mean step 134 ms,
 max lag 0, episodes `{'death': 2, 'time': 1, 'stuck': 0}`.
+
+## Record demos
+
+Play with your own pad: the virtual pad is not needed here.
+
+1. Start the recorder before the run, so it sees the `game_started` event with the seed:
+
+   ```powershell
+   python -m scripts.record_demos
+   ```
+
+2. In the game console (`~`) write `seed NLPW KLHX`.
+3. Play until you die. The next run starts a new episode by itself.
+4. Press Ctrl+C in the terminal to stop. The episode in progress is saved.
+5. Check the dataset with `python -m scripts.demo_stats`.
+
+Episodes shorter than 20 steps are not saved. See [`dataset.md`](dataset.md).

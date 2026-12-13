@@ -9,7 +9,7 @@ Project for the Deep Learning and Applied AI (DLAI) course, a.y. 2025/2026, Sapi
 
 ## Architecture
 
-**Progress:** `███████░░░░░░` 7 of 13 steps done, Step 6 (Gymnasium env, spike passed) done
+**Progress:** `███████░░░░░░` 7 of 13 steps done, Step 7 (demo recording) in progress
 
 ![Architecture](docs/architecture.png)
 
