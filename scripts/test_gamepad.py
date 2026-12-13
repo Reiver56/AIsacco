@@ -8,8 +8,6 @@ import time
 
 import vgamepad as vg
 
-from env.gamepad import N_ACTIONS, action_to_stick, stick_to_action
-
 
 def set_move(pad: vg.VX360Gamepad, x: float, y: float) -> None:
     """Left stick = movement. x: -1 left ... +1 right, y: -1 down ... +1 up."""
