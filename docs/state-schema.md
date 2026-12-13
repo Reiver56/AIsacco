@@ -7,7 +7,7 @@ The Python reader ignores all the other lines of the log.
 ## Example
 
 ```json
-{"frame": 28038, "player": {"x": 320, "y": 380, "vx": 0.0, "vy": 0.0, "hearts": 6, "max_hearts": 6}, "enemies": [{"type": 284, "x": 281, "y": 293, "vx": -1.4, "vy": 0.2, "hp": 5}], "projectiles": [{"x": 282, "y": 292, "vx": -6.8, "vy": 1.8}], "room": {"x1": 60, "y1": 140, "x2": 580, "y2": 420, "clear": false}}
+{"frame": 28038, "player": {"x": 320, "y": 380, "vx": 0.0, "vy": 0.0, "hearts": 6, "max_hearts": 6}, "enemies": [{"type": 284, "x": 281, "y": 293, "vx": -1.4, "vy": 0.2, "hp": 5}], "projectiles": [{"x": 282, "y": 292, "vx": -6.8, "vy": 1.8}], "room": {"x1": 60, "y1": 140, "x2": 580, "y2": 420, "clear": false}, "input": {"mx": 1.0, "my": 0.0, "sx": -1.0, "sy": 0.0}}
 ```
 
 The order of the keys is not fixed.
@@ -30,6 +30,22 @@ The order of the keys is not fixed.
 | `room.x1`, `room.y1` | Top left corner of the room |
 | `room.x2`, `room.y2` | Bottom right corner of the room |
 | `room.clear` | `true` when all the enemies are dead |
+| `input.mx`, `input.my` | What the player presses to move, from -1 to 1. `my` positive = up |
+| `input.sx`, `input.sy` | What the player presses to shoot, from -1 to 1. `sy` positive = up |
+
+## About `input`
+
+The mod reads `input` with `Input.GetActionValue` on the controller of the player,
+so it works with the keyboard, a real pad or the virtual pad. We use it to record
+demos (Step 7). Things we saw in the log:
+
+- The values are only -1, 0 and 1, also with an analog stick: the game rounds them.
+  At rest they are exactly 0.
+- Diagonals exist for moving (for example `mx = 1, my = -1`). For shooting they
+  appear only for a moment, when the player changes direction: tears go in 4 directions.
+- The input of one state shows in the position of the next state, and the player
+  slides for some frames after the stick is released. This is why the observation
+  has the speed (`vx`, `vy`).
 
 ## What is not in the state yet
 

@@ -19,7 +19,7 @@ to get data out of the game. This is why we read it like a tail.
 
 | Part | File | Step | What it does |
 |------|------|------|--------------|
-| Lua mod | `mod/isaac_bot/main.lua` | 2, 5 | Writes player, enemies, projectiles and room as JSON. Restarts the run on R3 and writes a `game_started` event |
+| Lua mod | `mod/isaac_bot/main.lua` | 2, 5, 7 | Writes player, enemies, projectiles, room and the input of the player as JSON. Restarts the run on R3 and writes a `game_started` event |
 | `log.txt` | game folder | 2 | The channel from the game to Python. It is recreated at every launch |
 | `follow()` | `env/log_reader.py` | 3 | Reads the new lines at the end of the log. Reopens the file if it is recreated |
 | `LineBuffer` | `env/log_reader.py` | 3 | Gives back only complete lines, so we never parse half a line |
@@ -36,6 +36,10 @@ to get data out of the game. This is why we read it like a tail.
 | `compute_reward()` | `env/reward.py` | 6 | Reward from two states in a row: damage, hearts lost, room clear, death |
 | `IsaacEnv` | `env/isaac_env.py` | 6 | Gymnasium environment: `reset()` restarts the run, `step()` sends an action and returns the next state |
 | Random agent | `scripts/random_agent.py` | 6 | Random actions for 10 minutes, prints speed, lag and episodes |
+| `stick_to_action()` | `env/gamepad.py` | 7 | The opposite of `action_to_stick()`: a stick position to the nearest action |
+| Demo recorder | `scripts/record_demos.py` | 7 | Reads the log while you play and saves one `.npz` file per episode |
+| `load_demos()` | `env/dataset.py` | 7 | Puts all the episodes together, with the episode number of each step |
+| Demo stats | `scripts/demo_stats.py` | 7 | Episodes, hours of play, reward and action shares |
 | Agent | `agents/` | 8-9 | Behaviour cloning first, then PPO |
 
 ## Data format
@@ -118,3 +122,10 @@ slower than the game.
 
 **Speed.** One step is one state of the mod: with `WRITE_EVERY = 4` this is about
 7.5 steps per second (one state every 133 ms).
+
+## Demos
+
+To record demos you play with your own pad, without the virtual pad. The mod writes
+what you press (`input`), and `record_demos` turns the two sticks into our actions
+with `stick_to_action()`. The full description of the dataset is in
+[`dataset.md`](dataset.md).

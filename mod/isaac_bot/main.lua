@@ -16,6 +16,11 @@ local function round1(value)
     return math.floor(value * 10 + 0.5) / 10
 end
 
+-- Two decimals: enough for the stick position
+local function round2(value)
+    return math.floor(value * 100 + 0.5) / 100
+end
+
 -- make a list with all enemies in the room
 local function build_enemies()
     local enemies = {}
@@ -65,6 +70,25 @@ local function build_room()
     }
 end
 
+-- What the player is pressing now, as two sticks from -1 to 1 (y up = positive).
+-- GetActionValue works with any device: keyboard, real pad or virtual pad.
+local function build_input()
+    local controller = Isaac.GetPlayer(0).ControllerIndex
+
+    local function axis(negative, positive)
+        local value = Input.GetActionValue(positive, controller)
+            - Input.GetActionValue(negative, controller)
+        return round2(value)
+    end
+
+    return {
+        mx = axis(ButtonAction.ACTION_LEFT, ButtonAction.ACTION_RIGHT),
+        my = axis(ButtonAction.ACTION_DOWN, ButtonAction.ACTION_UP),
+        sx = axis(ButtonAction.ACTION_SHOOTLEFT, ButtonAction.ACTION_SHOOTRIGHT),
+        sy = axis(ButtonAction.ACTION_SHOOTDOWN, ButtonAction.ACTION_SHOOTUP),
+    }
+end
+
 local function build_state()
     local game = Game()
     local player = Isaac.GetPlayer(0)
@@ -83,6 +107,7 @@ local function build_state()
         enemies = build_enemies(),
         projectiles = build_projectiles(),
         room = build_room(),
+        input = build_input(),
     }
 end
 
