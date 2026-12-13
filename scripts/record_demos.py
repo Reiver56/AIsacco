@@ -1,4 +1,5 @@
 import time
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -25,11 +26,14 @@ def save_episode(states: list[dict], seed: str, folder: Path) -> Path | None:
         return None
     obs = np.stack([state_to_obs(s) for s in states])
     actions = np.array([to_action(s) for s in states], dtype=np.int64)
-    rewards = [compute_reward(prev, curr) for prev, curr in zip(states, states[1:])]
+    rewards = [compute_reward(prev, curr) for prev, curr in zip(states, states[1:], strict=False)]
     rewards = np.array([*rewards, 0.0], dtype=np.float32)  # the last state has no next one
 
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"episode_{time.strftime('%Y%m%d_%H%M%S')}.npz"
+    stamp = datetime.now().strftime(
+        "%Y%m%d_%H%M%S_%f"
+    )  # %f = microseconds: two saves never get the same name
+    path = folder / f"episode_{stamp}.npz"
     np.savez_compressed(path, obs=obs, actions=actions, rewards=rewards, seed=seed)
     return path
 

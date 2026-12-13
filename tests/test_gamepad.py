@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from env.gamepad import N_ACTIONS, GamepadController, action_to_stick
+from env.gamepad import N_ACTIONS, GamepadController, action_to_stick, stick_to_action
 
 
 def test_idle_is_the_middle_of_the_stick():
@@ -25,6 +25,20 @@ def test_every_direction_has_length_one():
 def test_a_wrong_action_is_refused():
     with pytest.raises(ValueError):
         action_to_stick(9)
+
+
+def test_stick_to_action_goes_back_to_the_same_action():
+    for action in range(N_ACTIONS):
+        assert stick_to_action(*action_to_stick(action)) == action
+
+
+def test_small_stick_is_idle():
+    assert stick_to_action(0.1, -0.2) == 0
+
+
+def test_stick_snaps_to_the_nearest_direction():
+    assert stick_to_action(1.0, 0.2) == 3  # almost right -> right
+    assert stick_to_action(-0.9, -0.8) == 6  # down-left
 
 
 class FakePad:

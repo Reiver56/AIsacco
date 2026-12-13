@@ -10,7 +10,9 @@ HEARTS = 4  # index of "hearts / max hearts" in the observation (see observation
 def share(values: np.ndarray) -> str:
     """How often each action appears, in percent: '0: 50%, 1: 6%, ...'."""
     numbers, counts = np.unique(values, return_counts=True)
-    return ", ".join(f"{n}: {100 * c / len(values):.0f}%" for n, c in zip(numbers, counts))
+    return ", ".join(
+        f"{n}: {100 * c / len(values):.0f}%" for n, c in zip(numbers, counts, strict=False)
+    )
 
 
 def main() -> None:
